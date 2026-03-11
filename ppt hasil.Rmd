@@ -1,0 +1,260 @@
+---
+title: "ANALISIS PENGELOMPOKAN PROVINSI DI INDONESIA<br>MENGGUNAKAN K-MEANS CLUSTERING"
+author: |
+  <div style='font-size:0.8em;'>Keisha Ramadhani</div>
+date: "`r Sys.Date()`"
+output:
+  revealjs::revealjs_presentation:
+    theme: white
+    transition: slide
+    slideNumber: true
+    center: true
+    self_contained: false
+    reveal_options:
+      pdfSeparateFragments: false  
+      width: 1280                  
+      height: 720
+---
+
+<style>
+
+/* ----------------------------------------------
+   GLOBAL FONT SETTINGS – POPPINS
+------------------------------------------------*/
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap');
+
+.reveal, .reveal h1, .reveal h2, .reveal h3, .reveal h4,
+.reveal p, .reveal li, .reveal table {
+  font-family: 'Poppins', sans-serif !important;
+  color: #333;
+}
+
+/* ----------------------------------------------
+   TITLE SLIDE FIX
+------------------------------------------------*/
+.reveal h1 {
+  font-size: 1.5em !important;
+  font-weight: 700 !important;
+}
+
+.reveal h2 {
+  font-size: 1.0em !important;
+  margin-bottom: 10px !important;
+}
+
+/* ----------------------------------------------
+   SECTION TITLE (H3)
+------------------------------------------------*/
+.reveal h3 {
+  font-size: 1.15em !important;
+  color: #1565c0;
+  border-bottom: 2px solid #e3f2fd;
+  padding-bottom: 10px;
+  margin-bottom: 25px !important;
+  font-weight: 600;
+}
+
+/* ----------------------------------------------
+   BODY TEXT
+------------------------------------------------*/
+.reveal p, .reveal li {
+  font-size: 20px !important;
+  line-height: 1.6 !important;
+}
+
+/* ----------------------------------------------
+   BLUE INFO BOXES (AUTO)
+------------------------------------------------*/
+.reveal section ul, 
+.reveal section ol {
+  background: #e3f2fd;
+  border-left: 6px solid #1565c0;
+  padding: 15px 25px;
+  border-radius: 10px;
+  display: block;
+  width: 90%;
+  margin: 0 auto 10px auto;
+  box-shadow: 2px 2px 8px rgba(0,0,0,0.06);
+}
+
+/* ----------------------------------------------
+   TABLE STYLING
+------------------------------------------------*/
+.reveal table th, 
+.reveal table td {
+  font-size: 18px !important;
+  padding: 8px 12px !important;
+}
+
+/* ----------------------------------------------
+   CENTER TITLE PAGE
+------------------------------------------------*/
+.center-title h1 {
+  color: #1565c0;
+  font-weight: 700;
+  font-size: 1.8em !important;
+}
+
+.center-title h3 {
+  font-size: 1.0em !important;
+  color: #555;
+  border: none !important;
+  margin-top: 10px;
+}
+
+</style>
+
+---
+
+## Daftar Isi {.daftar-isi}
+
+<ul style="list-style-type:none; background:none; box-shadow:none; border-left:none;">
+  <li>• Latar Belakang</li>
+  <li>• Rumusan Masalah & Tujuan</li>
+  <li>• Data: Sumber & Karakteristik</li>
+  <li>• Variabel untuk Pra-pemrosesan</li>
+  <li>• Variabel Penentu Klaster</li>
+  <li>• Metodologi & Pra-pemrosesan</li>
+  <li>• Pemilihan Model (K-Means)</li>
+  <li>• Output Strategis</li>
+</ul>
+
+---
+
+## Latar Belakang (Motivasi)
+
+* COVID-19 menimbulkan **dampak fatalitas tinggi** di Indonesia.
+* Terdapat **perbedaan signifikan** rasio kematian dan kapasitas penanganan antar provinsi.
+* Perbedaan ini memerlukan pengelompokan sistematis untuk **alokasi sumber daya** yang tepat sasaran.
+* **K-Means Clustering** digunakan untuk mengidentifikasi kelompok provinsi dengan profil risiko serupa.
+* Hasil segmentasi mendukung **kebijakan berbasis klaster** (*cluster-based policy making*).
+
+---
+
+## Rumusan Masalah
+
+* Bagaimana provinsi dikelompokkan menggunakan **K-Means Clustering** berdasarkan profil penanganan pandemi?
+* Apa karakteristik dan pola-pola yang muncul dari klaster yang terbentuk?
+* Bagaimana interpretasi klaster mendukung **pengambilan keputusan** dan **alokasi sumber daya** yang tepat sasaran?
+
+---
+
+## Tujuan
+
+* Melakukan **segmentasi provinsi** di Indonesia menggunakan metode K-Means Clustering.
+* Mengidentifikasi **pola-pola umum** dan menjelaskan **karakteristik** dari setiap klaster yang terbentuk (profil risiko tinggi vs. terkendali).
+* Menyajikan hasil klasterisasi dalam bentuk **visualisasi informatif** untuk menggambarkan distribusi risiko.
+* Memberikan **interpretasi strategis** sebagai dasar pengambilan keputusan untuk **mengoptimalkan alokasi sumber daya** dan strategi penanganan pandemi.
+
+---
+
+## Sumber Data 
+
+Data yang digunakan dalam analisis ini adalah data harian COVID-19 Indonesia:
+
+* *Sumber Utama:* Dataset publik *COVID-19 Indonesia* dari *Kaggle* (oleh Hendratno).
+* *Link Akses:* [https://www.kaggle.com/datasets/hendratno/covid19-indonesia](https://www.kaggle.com/datasets/hendratno/covid19-indonesia)
+* *Rentang Waktu:* Data mencakup periode *2020 hingga 2022*.
+* *Target:* Data harian diolah dan diagregasi menjadi data *rata-rata per provinsi*.
+
+---
+
+## Karakteristik Data
+
+Analisis menggunakan data *time series* harian COVID-19 yang diolah menjadi data *cross-sectional* per provinsi.
+
+| Metrik | Data Awal (Kotor) | Data Bersih (Siap Analisis) |
+| :--- | :---: | :---: |
+| **Sumber Data** | Dataset publik COVID-19 Indonesia (Kaggle) | Data Harian diolah menjadi Rata-rata per Provinsi |
+| **Jumlah Observasi** | **31.822** baris (data harian) | **24.127** observasi (hanya level Provinsi) |
+| **Jumlah Variabel** | **38** variabel | **10** variabel (setelah *feature selection* dan *cleaning*) |
+
+---
+
+## Variabel Penting untuk Pra-pemrosesan
+
+Berikut adalah sebagian dari 10 kolom penting yang dipilih dari data mentah untuk menunjang proses agregasi, perhitungan rasio, dan analisis:
+
+| Nama Variabel | Tujuan Dipakai dalam Analisis |
+| :--- | :--- |
+| `Date`, `Province` | Variabel kunci untuk mengagregasi data harian menjadi rata-rata per provinsi. |
+| `Location.Level`, `Country` | Filter data untuk memastikan analisis hanya pada level **Provinsi di Indonesia**. |
+| `Population`, `Population.Density` | Variabel demografi dan metrik dasar untuk menghitung rasio kepadatan. |
+| `Total.Cases`, `Total.Deaths` | Variabel utama untuk menghitung **Rasio Kematian (CFR)** dan metrik *outcome* lainnya. |
+| `New.Cases`, `New.Deaths` | Digunakan untuk menghitung rata-rata harian dan dinamika pertumbuhan kasus/kematian. |
+---
+
+## Variabel Penentu Klaster
+
+Kami menggunakan *empat variabel utama* sebagai dimensi untuk proses klasterisasi. Variabel ini mencerminkan analisis yang dapat dilakukan dengan data internal yang kuat:
+
+| Variabel (Dimensi Klaster) | Metrik | Sumber Data & Perhitungan |
+| :--- | :--- | :--- |
+| *Rasio Kematian Rata-rata* | Outcome (Fatalitas) |$(\frac{Total Deaths}{Total Cases}) \times 100$, lalu dirata-rata. |
+| *Kepadatan Penduduk Rata-rata* | Faktor Risiko (Demografi) |Variabel `Population.Density`, dirata-rata per provinsi. |
+
+---
+
+## Metodologi & Pra-pemrosesan Data
+
+* **Metode Utama:** **K-Means Clustering** (Unsupervised Learning).
+* **Tahap Pra-pemrosesan (Fungsi Minor):**
+    * **Agregasi Data:** Data harian diubah menjadi data rata-rata per provinsi.
+    * **Standardisasi Z-Score:** Wajib dilakukan untuk menyamakan skala variabel agar **K-Means** berjalan optimal.
+* **Evaluasi Model:** Penentuan jumlah klaster ($K$) optimal menggunakan **Metode Elbow**. 
+
+---
+
+### Alasan Penggunaan K-Means
+* *1. Tujuan Pengelompokan (Unsupervised):* Tepat untuk Unsupervised Learning karena tujuan proyek adalah menemukan kelompok alami (profil risiko) provinsi, buxkan mengklasifikasikan ke dalam kategori yang sudah ada.
+* *2. K-Means menghasilkan Pusat Klaster (Centroid) yang mudah diinterpretasikan sebagai profil kebijakan rata-rata (e.g., Klaster "Rawan Krisis" atau "Terkendali"). Ini mendukung pengambilan keputusan yang ditargetkan.*
+* *3. Efisiensi Data: Algoritma ini cepat dan efisien untuk dataset cross-sectional provinsi Anda yang memiliki jumlah dimensi kecil (4 variabel klasterisasi).*
+
+---
+
+### Kelebihan & Kekurangan 
+| | Kelebihan (+) | Kekurangan (-) |
+| :--- | :--- | :--- |
+| **Kelebihan** | **Cepat & Efisien** untuk dataset dengan dimensi (variabel) kecil (hanya 4 dimensi). **Pusat Klaster** (*Centroid*) mudah diinterpretasikan sebagai profil risiko. | **Sensitif terhadap Skala:** Wajib menggunakan Standardisasi Z-Score (sudah dilakukan). **Sensitif terhadap Outlier:** Nilai ekstrem pada data harian atau CFR dapat mempengaruhi *centroid*. |
+
+---
+
+<div style="text-align: center; margin-top: 20px;">
+![Rata-rata Total Kasus vs Kematian](Rplot.jpg)
+</div>
+
+---
+
+<div style="text-align: center; margin-top: 20px;">
+![Rata-rata Kasus vs Kematian (Warna Berdasarkan Provinsi)](Rplot01.jpg)
+</div>
+
+---
+
+## Interpretasi   
+
+<div style="text-align: justify">
+Hasil K-Means menunjukkan pola pengelompokan yang jelas berdasarkan karakteristik rata-rata kasus dan kematian kumulatif per bulan. Klaster 1 memuat provinsi-provinsi dengan peningkatan kasus dan kematian yang paling tinggi, tercermin dari titik data yang berada jauh di bagian kanan-atas grafik. Klaster 2 mencakup provinsi dengan tingkat kasus yang tinggi namun kematian lebih moderat, ditandai dengan sebaran data yang melebar secara horizontal tetapi tidak terlalu tinggi secara vertikal. Sementara itu, Klaster 3 berisi provinsi dengan rata-rata kasus dan kematian terendah, terlihat dari kelompok titik yang terkonsentrasi di area kiri-bawah. Pengelompokan ini menunjukkan adanya perbedaan signifikan dalam dinamika penyebaran dan dampak pandemi antarprovinsi.
+</div>
+
+---
+
+## Kesimpulan  
+
+<div style="text-align: justify">
+Pengelompokan menggunakan K-Means berhasil mengidentifikasi tiga karakteristik utama penyebaran COVID-19 di tingkat provinsi. Klaster yang terbentuk menunjukkan adanya perbedaan signifikan dalam tingkat kasus dan kematian, mulai dari provinsi dengan dampak rendah hingga provinsi yang mengalami beban pandemi paling tinggi. Temuan ini menegaskan bahwa penyebaran COVID-19 di Indonesia tidak bersifat merata, sehingga setiap kelompok wilayah memerlukan strategi penanganan yang berbeda sesuai tingkat keparahannya.
+</div>
+## Output Strategis Proyek
+
+Proyek ini akan menghasilkan produk yang mendukung kebijakan berbasis data:
+
+* **Segmentasi Strategis:** Peta **Profil Risiko Provinsi** berdasarkan kerentanan dan kesiapan penanganan pandemi.
+* **Rekomendasi Kebijakan:** Panduan untuk **alokasi sumber daya kesehatan intensif** ke klaster yang paling rawan.
+* **Benchmark Nasional:** Identifikasi provinsi yang masuk dalam **Klaster Terbaik** untuk direplikasi strateginya.
+* **Basis Bukti:** Memberikan landasan ilmiah untuk **triase kebijakan** yang efektif dan targeted (tidak pukul rata).
+
+---
+
+<div class="center-title">
+<h1>Terima Kasih!</h1>
+</div>
